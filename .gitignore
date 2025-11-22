@@ -1,0 +1,5 @@
+MiniDesign
+MiniDesign.exe
+*.o
+*.gch
+*.pdf
