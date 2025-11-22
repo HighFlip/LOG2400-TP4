@@ -4,14 +4,14 @@
 #include <vector>
 #include <memory> // Pour unique_ptr si on veut gérer la mémoire proprement, ou juste raw pointers
 
-#include "Controleur.h"
-#include "affichage.h"
-#include "NuagePoints.h"
-#include "CommandeDeplacer.h"
-#include "CommandeSupprimer.h"
-#include "CommandeFusionner.h"
-#include "StrategieOrdreID.h"
-#include "StrategieDistance.h"
+#include "Modele/Controleur.h"
+#include "Vue/affichage.h"
+#include "Modele/NuagePoints.h"
+#include "Commandes/CommandeDeplacer.h"
+#include "Commandes/CommandeSupprimer.h"
+#include "Commandes/CommandeFusionner.h"
+#include "Strategies/StrategieOrdreID.h"
+#include "Strategies/StrategieDistance.h"
 
 using namespace std;
 

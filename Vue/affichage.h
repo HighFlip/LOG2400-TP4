@@ -1,8 +1,8 @@
 #pragma once
 #include <string>
 #include <vector>
-#include "Controleur.h"
-#include "StrategieSurface.h"
+#include "../Modele/Controleur.h"
+#include "../Strategies/StrategieSurface.h"
 
 const int LARGEUR = 30;
 const int HAUTEUR = 20;

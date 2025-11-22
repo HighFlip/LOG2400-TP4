@@ -1,6 +1,6 @@
 #pragma once
 #include "Commande.h"
-#include "Controleur.h"
+#include "../Modele/Controleur.h"
 #include <iostream>
 
 class CommandeDeplacer : public Commande {

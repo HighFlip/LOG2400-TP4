@@ -1,6 +1,6 @@
 #include "Controleur.h"
 #include "NuagePoints.h"
-#include "StrategieSurface.h"
+#include "../Strategies/StrategieSurface.h"
 #include <algorithm>
 
 Controleur::Controleur() : nextId(0), strategieCourante(nullptr) {}

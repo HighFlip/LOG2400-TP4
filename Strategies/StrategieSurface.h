@@ -1,6 +1,6 @@
 #pragma once
 #include <vector>
-#include "Point.h"
+#include "../Modele/Point.h"
 
 class StrategieSurface {
 public:

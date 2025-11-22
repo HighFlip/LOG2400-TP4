@@ -1,7 +1,7 @@
 #pragma once
 #include "Commande.h"
-#include "Controleur.h"
-#include "NuagePoints.h"
+#include "../Modele/Controleur.h"
+#include "../Modele/NuagePoints.h"
 #include <vector>
 #include <iostream>
 

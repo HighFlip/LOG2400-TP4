@@ -3,3 +3,4 @@ MiniDesign.exe
 *.o
 *.gch
 *.pdf
+.enonce
