@@ -2,7 +2,8 @@
 #include <sstream>
 #include <string>
 #include <vector>
-#include <memory> // Pour unique_ptr si on veut gérer la mémoire proprement, ou juste raw pointers
+#include <memory>
+#include <functional>
 
 #include "Modele/Controleur.h"
 #include "Vue/affichage.h"
@@ -50,6 +51,16 @@ int main(int argc, char* argv[]) {
     int textureIndex = 0;
     
     string cmd;
+    vector<unique_ptr<Commande>> pileUndo;
+    vector<unique_ptr<Commande>> pileRedo;
+
+    auto executerAvecHistorique = [&](unique_ptr<Commande> commande) {
+        if (!commande) return;
+        if (commande->executer()) {
+            pileRedo.clear();
+            pileUndo.push_back(std::move(commande));
+        }
+    };
     
     // Menu
     while (true) {
@@ -57,9 +68,11 @@ int main(int argc, char* argv[]) {
                   << "a  - Afficher les points et les nuages\n"
                   << "o1 - Afficher l'orthèse avec les textures des points\n"
                   << "o2 - Afficher l'orthèse avec les IDs des points\n"
-                  << "f  - Fusionner des points dans un nuage (et appliquer texture)\n"
+                  << "f  - Fusionner des points/nuages dans un nouveau nuage (ex: f 0 2 5)\n"
                   << "d  - Deplacer un point (ID)\n"
                   << "s  - Supprimer un point (ID)\n"
+                  << "u  - Annuler la dernière commande (undo)\n"
+                  << "r  - Réappliquer la dernière commande annulée (redo)\n"
                   << "c1 - Créer les surfaces selon l'ordre des IDs\n"
                   << "c2 - Créer les surfaces selon la distance minimale\n"
                   << "q  - Quitter\n> ";
@@ -74,22 +87,34 @@ int main(int argc, char* argv[]) {
                 cout << p->getId() << ": (" << p->getX() << "," << p->getY() << ")  textures: '" << controleur.getTextures(p) << "'\n";
             }
             for (auto n : controleur.getNuages()) {
-                cout << "Nuage '" << n->getTexture() << "' contient les points: ";
-                const auto& pts = n->getPoints();
-                for (size_t i = 0; i < pts.size(); ++i) {
-                    cout << pts[i]->getId() << (i < pts.size() - 1 ? ", " : "");
+                cout << n->getId() << ": Nuage '" << n->getTexture() << "' contient les éléments: ";
+                vector<int> ptIds;
+                vector<int> nuageIds;
+                n->listerElements(ptIds, nuageIds);
+                bool premier = true;
+                for (int pid : ptIds) {
+                    if (!premier) cout << " ";
+                    cout << pid;
+                    premier = false;
+                }
+                for (int nid : nuageIds) {
+                    if (!premier) cout << " ";
+                    cout << nid;
+                    premier = false;
                 }
                 cout << "\n";
             }
         }
         else if (cmd == "o1") {
-            imprimerGrille(controleur, false, controleur.getStrategie());
+            AfficheurTexture afficheur;
+            afficheur.afficher(controleur, controleur.getStrategie());
         }
         else if (cmd == "o2") {
-            imprimerGrille(controleur, true, controleur.getStrategie());
+            AfficheurID afficheur;
+            afficheur.afficher(controleur, controleur.getStrategie());
         }
         else if (cmd == "f") {
-            cout << "IDs des points a fusionner dans un nuage(ex: 0 2 4): ";
+            cout << "IDs des points/nuages à fusionner (ex: 0 2 5): ";
             vector<int> ids = lireIds();
             if (!ids.empty()) {
                 char tex = (textureIndex < texturesDisponibles.size()) ? texturesDisponibles[textureIndex++] : '?';
@@ -107,8 +132,8 @@ int main(int argc, char* argv[]) {
                     // Vider le buffer après la lecture de x y
                     string dummy; getline(cin, dummy); 
                     
-                    CommandeDeplacer cmdDep(controleur, id, x, y);
-                    cmdDep.executer();
+                    auto commande = make_unique<CommandeDeplacer>(controleur, id, x, y);
+                    executerAvecHistorique(std::move(commande));
                 } else {
                      cin.clear(); 
                      string dummy; getline(cin, dummy);
@@ -123,11 +148,34 @@ int main(int argc, char* argv[]) {
             int id;
             if (cin >> id) {
                 string dummy; getline(cin, dummy); // Vider buffer
-                CommandeSupprimer cmdSup(controleur, id);
-                cmdSup.executer();
+                auto commande = make_unique<CommandeSupprimer>(controleur, id);
+                executerAvecHistorique(std::move(commande));
             } else {
                  cin.clear(); 
                  string dummy; getline(cin, dummy);
+            }
+        }
+        else if (cmd == "u") {
+            if (!pileUndo.empty()) {
+                auto commande = std::move(pileUndo.back());
+                pileUndo.pop_back();
+                commande->annuler();
+                pileRedo.push_back(std::move(commande));
+            } else {
+                cout << "Aucune commande à annuler.\n";
+            }
+        }
+        else if (cmd == "r") {
+            if (!pileRedo.empty()) {
+                auto commande = std::move(pileRedo.back());
+                pileRedo.pop_back();
+                if (commande->executer()) {
+                    pileUndo.push_back(std::move(commande));
+                } else {
+                    cout << "Impossible de réappliquer la commande.\n";
+                }
+            } else {
+                cout << "Aucune commande à réappliquer.\n";
             }
         }
         else if (cmd == "c1") {

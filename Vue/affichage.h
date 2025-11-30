@@ -1,4 +1,5 @@
 #pragma once
+#pragma once
 #include <string>
 #include <vector>
 #include "../Modele/Controleur.h"
@@ -10,9 +11,28 @@ const int HAUTEUR = 20;
 // Fonction pour parser la ligne de commande initiale et remplir le controleur
 void chargerPointsInitiaux(Controleur& controleur, const std::string& ligne);
 
-void tracerLigne(std::vector<std::vector<std::string>>& grille, int x0, int y0, int x1, int y1);
+class AfficheurBase {
+public:
+    virtual ~AfficheurBase() = default;
+    void afficher(const Controleur& controleur, StrategieSurface* strategie);
 
-// Affiche la grille. 
-// afficherId = false -> affiche textures ('o', '#'), true -> affiche IDs (0, 1, 2...)
-// strategie = nullptr -> pas de lignes, sinon trace les lignes selon la stratégie
-void imprimerGrille(const Controleur& controleur, bool afficherId = false, StrategieSurface* strategie = nullptr);
+protected:
+    using Grille = std::vector<std::vector<std::string>>;
+
+    virtual std::string contenuCase(const Point* point, const Controleur& controleur) const = 0;
+
+    void tracerLigne(Grille& grille, int x0, int y0, int x1, int y1) const;
+    void tracerSurfaces(Grille& grille, const Controleur& controleur, StrategieSurface* strategie) const;
+    void placerPoints(Grille& grille, const Controleur& controleur) const;
+    void imprimer(const Grille& grille) const;
+};
+
+class AfficheurTexture : public AfficheurBase {
+protected:
+    std::string contenuCase(const Point* point, const Controleur& controleur) const override;
+};
+
+class AfficheurID : public AfficheurBase {
+protected:
+    std::string contenuCase(const Point* point, const Controleur& controleur) const override;
+};

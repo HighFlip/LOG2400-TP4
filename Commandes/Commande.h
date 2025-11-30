@@ -2,9 +2,7 @@
 
 class Commande {
 public:
-    virtual ~Commande() {}
-    virtual void executer() = 0;
-    virtual void annuler() {} 
+    virtual ~Commande() = default;
+    virtual bool executer() = 0;
+    virtual void annuler() = 0;
 };
-
-

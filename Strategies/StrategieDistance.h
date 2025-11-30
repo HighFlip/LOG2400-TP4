@@ -1,8 +1,11 @@
 #pragma once
 #include "StrategieSurface.h"
+#include "../Modele/Controleur.h"
+#include "../Modele/NuagePoints.h"
 #include <cmath>
 #include <limits>
 #include <set>
+#include <vector>
 
 class StrategieDistance : public StrategieSurface {
 private:
@@ -11,18 +14,20 @@ private:
     }
 
 public:
-    std::vector<std::pair<Point*, Point*>> construire(const std::vector<Point*>& points) override {
+    std::vector<std::pair<Point*, Point*>> construire(const Controleur& controleur) override {
         std::vector<std::pair<Point*, Point*>> segments;
-        if (points.empty()) return segments;
+        for (auto* nuage : controleur.getNuages()) {
+            std::vector<Point*> collectes;
+            nuage->collecterPoints(collectes);
+            if (collectes.empty()) continue;
 
-        std::set<Point*> nonVisites(points.begin(), points.end());
+            std::set<Point*> nonVisites(collectes.begin(), collectes.end());
         
-        // Départ arbitraire: le point avec le plus petit ID
         Point* courant = *nonVisites.begin(); 
         for(auto p : nonVisites) {
              if(p->getId() < courant->getId()) courant = p;
         }
-        Point* depart = courant; // Sauvegarder le départ
+            Point* depart = courant;
         nonVisites.erase(courant);
 
         while (!nonVisites.empty()) {
@@ -50,9 +55,9 @@ public:
             }
         }
         
-        // Fermeture de la boucle
         if (courant != depart) {
             segments.push_back({courant, depart});
+            }
         }
         
         return segments;
